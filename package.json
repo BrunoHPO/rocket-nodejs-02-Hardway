@@ -1,0 +1,21 @@
+{
+  "name": "rocket02-hardway",
+  "version": "1.0.0",
+  "description": "rocket-nodejs-02-Hardway",
+  "main": "index.js",
+  "scripts": {
+    "dev": "node --watch src/index.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrunoHPO/rocket-nodejs-02-Hardway.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/BrunoHPO/rocket-nodejs-02-Hardway/issues"
+  },
+  "homepage": "https://github.com/BrunoHPO/rocket-nodejs-02-Hardway#readme"
+}
