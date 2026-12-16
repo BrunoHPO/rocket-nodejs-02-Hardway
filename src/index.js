@@ -1,41 +1,26 @@
 import { createServer } from "node:http";
 
+const { API_PORT, API_HOST, API_PROTOCOL } = process.env
+
+const posts = []
+
 const server = createServer((req, res) => {
-
-  const {url, headers, method} = req
-  const path = url.split("?")[0]
-  const params = url.split("?")[1]?.split("&").map(item => item.split("=")) || []
-
-  console.log("Method: ", method)
-  console.log("Path: ", path)
-  console.log("Params: ", params)
-  console.log("Headers: ", headers)
-
-  if (path == "/products" && method == "GET") {
-    res.writeHead(200, { "Content-Type": "application/json" })
-    return res.end(JSON.stringify({ message: "Products"}))
-  }
-
-  if (path == "/products" && method == "POST") {
-    const bodyBuffer = []
-    let body = null
-
-    req.on("data", (chunk) => bodyBuffer.push(chunk))
-
-    req.on("end", () => {
-      const bodyString = Buffer.concat(bodyBuffer).toString()
-      body = JSON.parse(bodyString)
-
-      res.writeHead(201, { "Content-Type": "application/json" })
-      return res.end(JSON.stringify({ message: "Products created", body}))
-    })
-    return
-  }
+  const { url, method } = req
+  console.log(url)
+  const paths = url.split("?").filter(Boolean)
+  const path = paths.at(0) || '/'
   
+
+  if (path == "/posts" && method == "GET") {
+    res.writeHead(200, { "Content-Type": "application/json" })
+    return res.end(JSON.stringify({ data: posts}))
+  }
+
   res.writeHead(404, { "Content-Type": "application/json" })
   return res.end(JSON.stringify({ message: "Not found" }))
 })
 
-server.listen(8080, () => {
-  console.log("Server running at http://localhost:8080")
+server.listen(API_PORT, API_HOST, () => {
+  console.log(`Server running at ${API_PROTOCOL}://${API_HOST}:${API_PORT}`)
+  console.log("Press CTRL+C for closing it")
 })
