@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { createPostDraft } from "./service/create-post-draft.js"
 
 const { API_PORT, API_HOST, API_PROTOCOL } = process.env
 
@@ -14,6 +15,31 @@ const server = createServer((req, res) => {
   if (path == "/posts" && method == "GET") {
     res.writeHead(200, { "Content-Type": "application/json" })
     return res.end(JSON.stringify({ data: posts}))
+  }
+
+  if (path == "/posts/draft" && method == "POST") {
+    const bodyBuffer = []
+    let body = null
+
+    req.on("data", chunk => bodyBuffer.push(chunk))
+    req.on("end", async () => {
+      try {
+        const bodyString = Buffer.concat(bodyBuffer).toString()
+        body = JSON.parse(bodyString)
+
+        const post = await createPostDraft(body.idea)
+        posts.push(post)
+
+        res.writeHead(201, { "Content-Type": "application/json" })
+        return res.end(JSON.stringify({ data: post }))
+      } catch (error) {
+        console.error(error)
+        res.writeHead(500, { "Content-Type": "application/json" })
+        return res.end(JSON.stringify({ message: error.message }))
+      }
+    })
+
+    return;
   }
 
   res.writeHead(404, { "Content-Type": "application/json" })
