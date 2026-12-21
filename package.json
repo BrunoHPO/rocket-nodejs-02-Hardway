@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "node --env-file=.env.local --watch src/index.js",
     "env:setup": "cp .env.example .env.local",
-    "local:setup": "npm run env:setup"
+    "local:setup": "npm run env:setup && npm run infra:up && npm run migrate:up",
+    "migrate:up": "node --env-file=.env.local ./node_modules/postgrator-cli/index.js",
+    "migrate:down": "node --env-file=.env.local ./node_modules/postgrator-cli/index.js 0",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down"
   },
   "repository": {
     "type": "git",
@@ -23,6 +27,10 @@
   "dependencies": {
     "@mastra/core": "^1.89.0",
     "nanoid": "^6.0.2",
+    "pg": "^8.23.1",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "postgrator-cli": "^10.0.0"
   }
 }

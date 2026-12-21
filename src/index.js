@@ -1,20 +1,20 @@
-import { createServer } from "node:http";
+import http from "node:http";
 import { createPostDraft } from "./service/create-post-draft.js"
+import { insertPost, findAllPosts } from "./repositories/post-repository.js"
 
 const { API_PORT, API_HOST, API_PROTOCOL } = process.env
 
-const posts = []
-
-const server = createServer((req, res) => {
+const server = http.createServer(async (req, res) => {
   const { url, method } = req
-  console.log(url)
   const paths = url.split("?").filter(Boolean)
   const path = paths.at(0) || '/'
-  
 
   if (path == "/posts" && method == "GET") {
+    const posts = await findAllPosts()
     res.writeHead(200, { "Content-Type": "application/json" })
-    return res.end(JSON.stringify({ data: posts}))
+    res.end(JSON.stringify({ data: posts }))
+
+    return
   }
 
   if (path == "/posts/draft" && method == "POST") {
@@ -27,8 +27,8 @@ const server = createServer((req, res) => {
         const bodyString = Buffer.concat(bodyBuffer).toString()
         body = JSON.parse(bodyString)
 
-        const post = await createPostDraft(body.idea)
-        posts.push(post)
+        const draft = await createPostDraft(body.idea)
+        const post = await insertPost(draft)
 
         res.writeHead(201, { "Content-Type": "application/json" })
         return res.end(JSON.stringify({ data: post }))
@@ -39,7 +39,7 @@ const server = createServer((req, res) => {
       }
     })
 
-    return;
+    return
   }
 
   res.writeHead(404, { "Content-Type": "application/json" })
