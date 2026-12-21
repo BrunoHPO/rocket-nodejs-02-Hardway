@@ -27,6 +27,7 @@
     "lint:fix": "oxlint --fix .",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
+    "test": "node --test",
     "prepare": "lefthook install"
   },
   "dependencies": {
