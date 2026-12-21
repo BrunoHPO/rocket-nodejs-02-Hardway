@@ -2,6 +2,18 @@
   "name": "rocket02-hardway",
   "version": "1.0.0",
   "description": "rocket-nodejs-02-Hardway",
+  "keywords": [],
+  "homepage": "https://github.com/BrunoHPO/rocket-nodejs-02-Hardway#readme",
+  "bugs": {
+    "url": "https://github.com/BrunoHPO/rocket-nodejs-02-Hardway/issues"
+  },
+  "license": "ISC",
+  "author": "",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrunoHPO/rocket-nodejs-02-Hardway.git"
+  },
+  "type": "module",
   "main": "index.js",
   "scripts": {
     "dev": "node --env-file=.env.local --watch src/index.js",
@@ -10,20 +22,13 @@
     "migrate:up": "node --env-file=.env.local ./node_modules/postgrator-cli/index.js",
     "migrate:down": "node --env-file=.env.local ./node_modules/postgrator-cli/index.js 0",
     "infra:up": "docker compose up -d",
-    "infra:down": "docker compose down"
+    "infra:down": "docker compose down",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
+    "prepare": "lefthook install"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/BrunoHPO/rocket-nodejs-02-Hardway.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "bugs": {
-    "url": "https://github.com/BrunoHPO/rocket-nodejs-02-Hardway/issues"
-  },
-  "homepage": "https://github.com/BrunoHPO/rocket-nodejs-02-Hardway#readme",
   "dependencies": {
     "@mastra/core": "^1.89.0",
     "nanoid": "^6.0.2",
@@ -31,6 +36,25 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@types/pg": "^8.23.1",
+    "lefthook": "^2.3.3",
+    "lint-staged": "^17.7.1",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "postgrator-cli": "^10.0.0"
+  },
+  "lint-staged": {
+    "*.{js,mjs,cjs}": [
+      "oxlint --fix",
+      "oxfmt --write"
+    ],
+    "*.{json,jsonc,md,yml,yaml}": "oxfmt --write"
+  },
+  "commitlint": {
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
   }
 }

@@ -1,15 +1,15 @@
-import { pool } from "../database/pool.js"
+import { pool } from "../database/pool.js";
 
-function mapRowToPost(row){
+function mapRowToPost(row) {
   return {
     id: row.id,
     title: row.title,
     content: row.content,
     published_at: row.published_at?.toISOString() ?? null,
-    created_at: row. created_at.toISOString(),
+    created_at: row.created_at.toISOString(),
     approved_at: row.approved_at?.toISOString() ?? null,
     rejected_at: row.rejected_at?.toISOString() ?? null,
-  }
+  };
 }
 
 export async function findAllPosts() {
@@ -17,9 +17,9 @@ export async function findAllPosts() {
     SELECT id, title, content, published_at, created_at, approved_at, rejected_at
     FROM posts
     ORDER BY published_at DESC
-  `)
+  `);
 
-  return rows.map(mapRowToPost)
+  return rows.map(mapRowToPost);
 }
 
 export async function insertPost(post) {
@@ -40,7 +40,7 @@ export async function insertPost(post) {
       post.approved_at,
       post.rejected_at,
     ],
-  )
+  );
 
-  return mapRowToPost(rows[0])
+  return mapRowToPost(rows[0]);
 }

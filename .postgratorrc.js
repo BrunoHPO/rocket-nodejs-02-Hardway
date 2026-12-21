@@ -1,9 +1,9 @@
 if (!process.env.DATABASE_URL) {
-  throw new Error("Set DATABASE_URL before running database migrations.")
+  throw new Error("Set DATABASE_URL before running database migrations.");
 }
 
-const databaseUrl = new URL(process.env.DATABASE_URL)
-const sslMode = databaseUrl.searchParams.get("sslmode")
+const databaseUrl = new URL(process.env.DATABASE_URL);
+const sslMode = databaseUrl.searchParams.get("sslmode");
 
 export default {
   migrationPattern: "src/database/migrations/*",
@@ -14,4 +14,4 @@ export default {
   username: decodeURIComponent(databaseUrl.username),
   password: decodeURIComponent(databaseUrl.password),
   ...(sslMode && sslMode !== "disable" ? { ssl: true } : {}),
-}
+};
