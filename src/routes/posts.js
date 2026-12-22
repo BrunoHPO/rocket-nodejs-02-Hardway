@@ -1,16 +1,66 @@
-import { insertPost, findAllPosts, findPostById } from "../repositories/post-repository.js";
+import {
+  approvePostById,
+  insertPost,
+  findAllPosts,
+  findPostById,
+  findAllApprovedPosts,
+  rejectPostById,
+} from "../repositories/post-repository.js";
 import { createPostDraft } from "../service/create-post-draft.js";
 import { readJsonBody } from "../http/read-json-body.js";
+import { hasValidApiKey } from "../http/verify-api-key.js";
 
 export function registerPostRoutes(router) {
-  router.get("/posts", async (_req, res) => {
-    const posts = await findAllPosts();
+  router.get("/posts", async (req, res) => {
+    const includeAll = new URL(req.url, "http://localhost").searchParams.get("include") === "all";
+
+    if (includeAll && !hasValidApiKey(req)) {
+      res.writeHead(403, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ message: "Forbidden" }));
+      return;
+    }
+
+    const posts = includeAll ? await findAllPosts() : await findAllApprovedPosts();
+
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ data: posts }));
   });
 
-  router.get("posts/:id", async (req, res) => {
+  router.get("/posts/:id", async (req, res) => {
     const post = await findPostById(req.params.id);
+
+    if (!post) {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ message: "Post not found" }));
+      return;
+    }
+
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ data: post }));
+  });
+
+  router.patch("/posts/:id/approve", async (req, res) => {
+    const post = await approvePostById(req.params.id);
+
+    if (!post) {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ message: "Post not found" }));
+      return;
+    }
+
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ data: post }));
+  });
+
+  router.delete("/posts/:id/reject", async (req, res) => {
+    const post = await rejectPostById(req.params.id);
+
+    if (!post) {
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ message: "Post not found" }));
+      return;
+    }
+
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ data: post }));
   });

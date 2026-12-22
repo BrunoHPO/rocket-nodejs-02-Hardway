@@ -16,10 +16,21 @@ export async function findAllPosts() {
   const { rows } = await pool.query(`
     SELECT id, title, content, published_at, created_at, approved_at, rejected_at
     FROM posts
+    ORDER BY created_at DESC
+  `);
+
+  return rows[0] ? rows.map(mapRowToPost) : null;
+}
+
+export async function findAllApprovedPosts() {
+  const { rows } = await pool.query(`
+    SELECT id, title, content, published_at, created_at, approved_at, rejected_at
+    FROM posts
+    WHERE published_at <= NOW() AND approved_at IS NOT NULL AND rejected_at IS NULL
     ORDER BY published_at DESC
   `);
 
-  return rows.map(mapRowToPost);
+  return rows[0] ? rows.map(mapRowToPost) : null;
 }
 
 export async function insertPost(post) {
@@ -50,7 +61,35 @@ export async function findPostById(id) {
     `
     SELECT id, title, content, published_at, created_at, approved_at, rejected_at
     FROM posts
+    WHERE id = $1 AND published_at <= NOW() AND approved_at IS NOT NULL AND rejected_at IS NULL
+  `,
+    [id],
+  );
+
+  return rows[0] ? mapRowToPost(rows[0]) : null;
+}
+
+export async function approvePostById(id) {
+  const { rows } = await pool.query(
+    `
+    UPDATE posts
+    SET approved_at = NOW(), published_at = NOW(), rejected_at = NULL
     WHERE id = $1
+    RETURNING id, title, content, published_at, created_at, approved_at, rejected_at
+  `,
+    [id],
+  );
+
+  return rows[0] ? mapRowToPost(rows[0]) : null;
+}
+
+export async function rejectPostById(id) {
+  const { rows } = await pool.query(
+    `
+    UPDATE posts
+    SET rejected_at = NOW(), published_at = NULL, approved_at = NULL
+    WHERE id = $1
+    RETURNING id, title, content, published_at, created_at, approved_at, rejected_at
   `,
     [id],
   );

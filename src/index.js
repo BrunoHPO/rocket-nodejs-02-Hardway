@@ -8,7 +8,16 @@ const router = createRouter();
 registerPostRoutes(router);
 
 const server = http.createServer((req, res) => {
-  router.dispatch(req, res);
+  router.dispatch(req, res).catch((error) => {
+    console.error(error);
+    if (res.headersSent) {
+      res.destroy(error);
+      return;
+    }
+
+    res.writeHead(500, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ message: error.message }));
+  });
 });
 
 server.listen(API_PORT, API_HOST, () => {

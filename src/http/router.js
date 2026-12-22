@@ -33,6 +33,14 @@ export function createRouter() {
       register("POST", path, handler);
     },
 
+    patch(path, handler) {
+      register("PATCH", path, handler);
+    },
+
+    delete(path, handler) {
+      register("DELETE", path, handler);
+    },
+
     async dispatch(req, res) {
       const pathname = req.url.split("?")[0] || "/";
 
@@ -50,7 +58,7 @@ export function createRouter() {
         return;
       }
 
-      res.writeJead(404, { "Content-Type": "application/json" });
+      res.writeHead(404, { "Content-Type": "application/json" });
       res.end(JSON.stringify({ message: "Not Found" }));
     },
   };
