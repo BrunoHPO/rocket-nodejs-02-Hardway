@@ -21,19 +21,25 @@
     "local:setup": "npm run env:setup && npm run infra:up && npm run migrate:up",
     "migrate:up": "node --env-file=.env.local ./node_modules/postgrator-cli/index.js",
     "migrate:down": "node --env-file=.env.local ./node_modules/postgrator-cli/index.js 0",
+    "migrate:test": "node --env-file-if-exists=.env.test ./node_modules/postgrator-cli/index.js",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
+    "build": "docker build -t rocket02-hardway:latest .",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "test": "node --test",
-    "prepare": "lefthook install"
+    "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
+    "test:unit": "node --test src/http/router.test.js src/routes/posts.test.js src/http/read-json-body.test.js src/http/verify-api-key.test.js src/routes/docs.test.js",
+    "test:integration": "node --env-file-if-exists=.env.test --test src/repositories/post-repository.integration.test.js",
+    "test:e2e": "node --env-file-if-exists=.env.test --test src/e2e/posts.e2e.test.js",
+    "prepare": "node -e \"if (require('node:fs').existsSync('.git')) require('node:child_process').execFileSync('lefthook', ['install'], { stdio: 'inherit' })\""
   },
   "dependencies": {
     "@mastra/core": "^1.89.0",
     "nanoid": "^6.0.2",
     "pg": "^8.23.1",
+    "swagger-ui-dist": "^5.36.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -44,7 +50,8 @@
     "lint-staged": "^17.7.1",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
-    "postgrator-cli": "^10.0.0"
+    "postgrator-cli": "^10.0.0",
+    "supertest": "^7.3.2"
   },
   "lint-staged": {
     "*.{js,mjs,cjs}": [

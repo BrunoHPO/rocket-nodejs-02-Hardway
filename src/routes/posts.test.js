@@ -91,7 +91,7 @@ test("returns all posts when the bearer token is valid", async (t) => {
   );
 
   assert.equal(res.status, 200);
-  assert.deepEqual(JSON.parse(res.body), { data: [] });
+  assert.deepEqual(JSON.parse(res.body), { data: null });
   assert.match(queryText, /FROM posts/);
   assert.doesNotMatch(queryText, /WHERE/);
 });

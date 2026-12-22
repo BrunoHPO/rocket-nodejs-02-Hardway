@@ -10,7 +10,10 @@ import { createPostDraft } from "../service/create-post-draft.js";
 import { readJsonBody } from "../http/read-json-body.js";
 import { hasValidApiKey } from "../http/verify-api-key.js";
 
-export function registerPostRoutes(router) {
+export function registerPostRoutes(
+  router,
+  { createPostDraft: generatePostDraft = createPostDraft } = {},
+) {
   router.get("/posts", async (req, res) => {
     const includeAll = new URL(req.url, "http://localhost").searchParams.get("include") === "all";
 
@@ -68,7 +71,7 @@ export function registerPostRoutes(router) {
   router.post("/posts/draft", async (req, res) => {
     try {
       const body = await readJsonBody(req);
-      const draft = await createPostDraft(body.idea);
+      const draft = await generatePostDraft(body.idea);
       const post = await insertPost(draft);
 
       res.writeHead(201, { "Content-Type": "application/json" });
